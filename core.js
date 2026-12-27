@@ -164,6 +164,31 @@ const Core = (() => {
     return S;
   }
 
+  /* ---------- sync ---------- */
+  /* What goes to Drive. Language, theme and backup date belong to the device. */
+  const shared = S => { const { lang, theme, lastBackup, demo, ...r } = clean(S); return r; };
+  const same = (a, b) => canon(a) === canon(b);
+  const canon = x => x === undefined ? 'undefined' : Array.isArray(x) ? '[' + x.map(canon).join() + ']' : x && typeof x === 'object' ? '{' + Object.keys(x).sort().map(k => JSON.stringify(k) + ':' + canon(x[k])).join() + '}' : JSON.stringify(x);
+  const byKey = (L, f) => { const m = new Map(), seen = {}; for (const x of L || []) { let k = f(x); seen[k] = (seen[k] || 0) + 1; if (seen[k] > 1) k += '\n' + seen[k]; m.set(k, x); } return m; };
+  /* One value: whoever changed it since the common version wins. If both did, `both` decides (default: this device). */
+  const one = (b, l, r, both) => same(l, r) || same(r, b) ? l : same(l, b) ? r : l === undefined ? r : r === undefined ? l : both ? both(l, r, b) : l;
+  const objs = (b, l, r, both) => { const o = {}; for (const k of new Set([...Object.keys(l || {}), ...Object.keys(r || {})])) { const v = one((b || {})[k], (l || {})[k], (r || {})[k], both); if (v !== undefined) o[k] = v; } return o; };
+  const list = (b, l, r, f) => { const B = byKey(b, f), L = byKey(l, f), R = byKey(r, f), out = [];
+    for (const k of new Set([...L.keys(), ...R.keys()])) { const v = one(B.get(k), L.get(k), R.get(k), (x, y, z) => record(z, x, y)); if (v !== undefined) out.push(v); } return out; };
+  const record = (b, l, r) => { const o = objs(b, l, r); if (l.ms && r.ms) o.ms = list((b || {}).ms, l.ms, r.ms, m => m.t); return o; };
+  /* Three-way merge of shared data. An edit beats a deletion, and two notes on one day are both kept. */
+  function merge(base, local, remote) {
+    const id = x => x.id, b = base, l = local, r = remote, o = { v: 1 };
+    for (const k of ['name', 'saveTarget', 'spiritPoints']) o[k] = one(b[k], l[k], r[k]);
+    for (const k of ['acts', 'tasks', 'tx', 'goals', 'accounts', 'wins']) o[k] = list(b[k], l[k], r[k], id);
+    o.budgets = objs(b.budgets, l.budgets, r.budgets);
+    o.notes = objs(b.notes, l.notes, r.notes, (x, y) => x.includes(y) ? x : y.includes(x) ? y : x + '\n' + y);
+    o.log = {}; for (const d of new Set([...Object.keys(l.log), ...Object.keys(r.log)])) o.log[d] = objs(b.log[d], l.log[d], r.log[d], (x, y) => typeof x === 'number' && typeof y === 'number' ? Math.max(x, y) : x);
+    return shared(o);
+  }
+  /* Order of records does not matter when deciding whether something must be uploaded. */
+  const sameData = (a, b) => { const f = x => { const o = { ...x }; for (const k in o) if (Array.isArray(o[k])) o[k] = o[k].map(canon).sort(); return o; }; return same(f(a), f(b)); };
+
   function demo(today, lang) {
     const S = blank(); let seed = 11; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647;
     S.demo = true; S.lang = lang;
@@ -181,7 +206,7 @@ const Core = (() => {
     for (let b = 11; b >= 0; b--) { const m = monthKey(today, b) + '-'; tx(m + '01', 'inc', 'salary', b > 5 ? 42000 : 46000); tx(m + '05', 'inc', 'returns', 3400); if (b % 3 === 1) tx(m + '12', 'inc', 'freelance', 7000);
       tx(m + '01', 'exp', 'housing', 12000); tx(m + '03', 'exp', 'debt', 5200); for (const q of ['04', '11', '18', '25']) tx(m + q, 'exp', 'groceries', 1100 + Math.round(R() * 70) * 10); tx(m + '06', 'exp', 'transport', 1500 + Math.round(R() * 40) * 10); tx(m + '09', 'exp', 'dining', 700 + Math.round(R() * 90) * 10); tx(m + '10', 'exp', 'utilities', 1000 + Math.round(R() * 70) * 10); tx(m + '12', 'exp', 'charity', 750); tx(m + '15', 'exp', b === 4 ? 'travel' : 'education', b === 4 ? 14500 : 900); }
     S.budgets = { housing: 12000, groceries: 6500, dining: 1200, transport: 1800, utilities: 1500, education: 1000, charity: 800, debt: 5200 };
-    const G = (t, cat, start, target, cur, unit, from, by, ms = []) => ({ id: 'g' + S.goals.length, t, cat, start, target, cur, unit, from: add(today, from), by: add(today, by), done: '', ms });
+    let gn = 0; const G = (t, cat, start, target, cur, unit, from, by, ms = []) => ({ id: 'g' + gn++, t, cat, start, target, cur, unit, from: add(today, from), by: add(today, by), done: '', ms });
     S.goals = [G(X('Lose 8 kg', 'خسارة 8 كجم'), 'health', 92, 84, 87.5, X('kg', 'كجم'), -90, 60), G(X('Emergency fund', 'صندوق الطوارئ'), 'finance', 40000, 150000, 96400, 'EGP', -200, 180), G(X('Finish the Quran', 'ختم القرآن'), 'spirit', 0, 604, 380, X('pages', 'صفحة'), -90, 60),
       G(X('Pass the PMP exam', 'اجتياز اختبار PMP'), 'career', 0, null, 0, '', -60, 60, [{ t: X('35 contact hours', '35 ساعة تدريب'), done: add(today, -45) }, { t: X('Submit application', 'تقديم الطلب'), done: add(today, -18) }, { t: X('Two mock exams', 'اختباران تجريبيان'), done: '' }, { t: X('Sit the exam', 'دخول الاختبار'), done: '' }]),
       { ...G(X('Declutter the home office', 'ترتيب مكتب المنزل'), 'personal', 0, null, 0, '', -80, -30), done: add(today, -34) }];
@@ -189,6 +214,6 @@ const Core = (() => {
     S.wins = [{ id: 'w1', t: X('Ran my first 5 km', 'ركضت أول 5 كم'), d: add(today, -21) }];
     return S;
   }
-  return { iso, parse, add, diff, wday, weekStart, monthKey, LIFE, EXP, INC, ACC, LIQUID, blank, demo, clean, act, val, hit, credit, firstDay, lastDay, isWorship, pct, streak, activeDays, flame, goalPct, goodDay, daily, month, pointsByDay, level, challenge, badges, taskView };
+  return { iso, parse, add, diff, wday, weekStart, monthKey, LIFE, EXP, INC, ACC, LIQUID, blank, demo, clean, shared, merge, sameData, act, val, hit, credit, firstDay, lastDay, isWorship, pct, streak, activeDays, flame, goalPct, goodDay, daily, month, pointsByDay, level, challenge, badges, taskView };
 })();
 if (typeof module !== 'undefined') module.exports = Core;

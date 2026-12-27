@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self' https://www.googleapis.com; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#16324F">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -27,6 +27,7 @@ header .wrap{display:flex;align-items:center;gap:12px}
 header h1{font-size:20px;margin:0;line-height:1.25;overflow-wrap:anywhere}
 header p{margin:2px 0 0;font-size:14px;color:#D5DFEA}
 header button{margin-inline-start:auto;width:44px;height:44px;border-radius:12px;background:#ffffff1f;font-size:20px;flex:none}
+header #sync+#gear{margin-inline-start:0}header #sync[hidden]+#gear{margin-inline-start:auto}#sync[data-s=signin],#sync[data-s=error]{background:#FFD8A8;color:#5A2A00;font-weight:800}
 main{padding:14px 16px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:820px){main{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.wide{grid-column:1/-1}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
@@ -100,13 +101,14 @@ svg.ch .v{fill:var(--ink)}
 </style>
 </head>
 <body>
-<header><div class="wrap"><div><h1 id="hi"></h1><p id="day"></p></div><button id="gear" data-act="settings"></button></div></header>
+<header><div class="wrap"><div><h1 id="hi"></h1><p id="day"></p></div><button id="sync" data-act="sync" hidden></button><button id="gear" data-act="settings"></button></div></header>
 <main id="view" class="wrap"></main>
 <button class="fab" id="fab" data-act="add">+</button>
 <nav><div class="wrap" id="tabs"></div></nav>
 <dialog id="dlg"></dialog>
 <div id="toast" role="status" hidden></div><div id="tip" hidden></div>
 <script src="core.js"></script>
+<script src="sync.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
