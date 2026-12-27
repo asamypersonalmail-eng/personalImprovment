@@ -209,14 +209,14 @@ function driveCard() {
   let b;
   if (!Sync.usable) b = `<p class="mut">${t('drvPreview')}</p>`;
   else if (S.demo) b = `<p class="mut">${t('drvDemo')}</p>`;
-  else if (Sync.on()) b = `<div class="row"><span class="g">${t('drvAcc')}<small dir="auto">${esc(Sync.email)}</small></span></div><p class="mut" id="drvst" style="margin:0">${esc(syncText())}</p><div class="btns"><button class="btn" data-act="sync">${t('drvNow')}</button><button class="btn d" data-act="drvoff">${t('drvOff')}</button></div>`;
+  else if (Sync.on()) b = `<div class="row"><span class="g">${t('drvAcc')}<small><bdi id="drvmail">${esc(Sync.email)}</bdi></small></span></div><p class="mut" id="drvst" style="margin:0">${esc(syncText())}</p><div class="btns"><button class="btn" data-act="sync">${t('drvNow')}</button><button class="btn d" data-act="drvoff">${t('drvOff')}</button></div>`;
   else b = `${Sync.builtIn ? '' : `<label>${t('drvClient')}<input id="s_client" dir="ltr" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="….apps.googleusercontent.com" value="${esc(Sync.clientId())}"></label><p class="mut" style="margin-bottom:0">${t('drvSetup')}<br><b dir="ltr" style="overflow-wrap:anywhere;user-select:all">${esc(Sync.redirect())}</b></p>`}<div class="btns"><button class="btn" data-act="drvon">${t('drvConnect')}</button></div>`;
   return card(`${t('drive')}${Sync.on() ? `<small id="drvlast">${t('lastSync')}: ${syncTime()}</small>` : ''}`, `<p class="mut" style="margin:0">${t('drvHint')}</p>${b}`);
 }
 function syncStatus() {
   const b = $('#sync'), s = Sync.status; b.hidden = !Sync.on() || S.demo; b.dataset.s = s; b.textContent = { busy: '↻', ok: '✓', offline: '⏸', signin: '!', error: '!' }[s] || '↻';
   b.setAttribute('aria-label', `${t('drive')}: ${syncText()}`); b.title = syncText();
-  if ($('#drvst')) { $('#drvst').textContent = syncText(); $('#drvlast').textContent = `${t('lastSync')}: ${syncTime()}`; }
+  if ($('#drvst')) { $('#drvst').textContent = syncText(); $('#drvmail').textContent = Sync.email; $('#drvlast').textContent = `${t('lastSync')}: ${syncTime()}`; }
 }
 /* New data arrived while the user may be typing: keep their text and redraw when they finish. */
 let stale = false;

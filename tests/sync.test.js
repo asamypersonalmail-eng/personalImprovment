@@ -42,6 +42,7 @@ const root = path.join(__dirname, '..'), shots = process.argv[2], type = { html:
   G.answer = 'forged'; await A.connect(); ok('an answer the app did not ask for is rejected', !(await A.p.evaluate(() => Sync.on() || localStorage['lifeos-drive-token'])));
   G.answer = 'ok'; await A.connect(); await A.wait('ok'); const au = G.auth.at(-1);
   ok('asks only for its own files', au.scope === SCOPE && au.redirect_uri === url && au.client_id === CID); ok('token is removed from the address', !(await A.p.evaluate(() => location.href)).includes('tok'));
+  ok('connected account is shown', await A.p.textContent('#drvmail') === 'me@example.com');
   ok('first sync creates one file with the records', G.files.length === 1 && cloud().data.tasks[0].t === 'one'); ok('device settings are not uploaded', !('lang' in cloud().data) && !G.files[0].body.includes('tok'));
   if (shots) { await A.p.locator('.card', { hasText: 'Google Drive sync' }).screenshot({ path: shots + '/drive-on.png' }); await A.p.screenshot({ path: shots + '/drive-header.png' }); }
 
