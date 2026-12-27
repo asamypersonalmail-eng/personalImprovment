@@ -2,8 +2,8 @@
 /* Google Drive sync. The app saves on the device first; this file merges that copy with one file in the user's Drive.
    Access is limited to files this app created (drive.file). There is no server and no secret. */
 
-/* Paste your Google client ID between the quotes to skip typing it on every device. It is public by design, not a password. */
-const GOOGLE_CLIENT_ID = '';
+/* Your Google client ID. Leave it empty to type one in Settings instead. It is public by design, not a password. */
+const GOOGLE_CLIENT_ID = '873395212933-m69tf7ub3okhsisb6ogr1ts5vtrcpr5i.apps.googleusercontent.com';
 
 const Sync = (() => {
   const SCOPE = 'https://www.googleapis.com/auth/drive.file', API = 'https://www.googleapis.com', NAME = 'LifeOS data.json';

@@ -21,7 +21,7 @@ One-time setup at <https://console.cloud.google.com>, about ten minutes. Google 
 5. **Clients > Create client > Web application**. Under **Authorized redirect URIs** add the exact address shown in the app under Settings > Google Drive sync, including the last `/`:
    `https://<user>.github.io/personalImprovment/`
 6. Copy the **Client ID** (it ends with `.apps.googleusercontent.com`). Ignore the client secret: the app does not use it, and it must never be put here.
-7. In the app: Settings > Google Drive sync > paste the ID > **Connect Google Drive**. Do the same on each device, or put the ID in `GOOGLE_CLIENT_ID` at the top of `sync.js` so that no device needs it typed.
+7. Put the ID in `GOOGLE_CLIENT_ID` at the top of `sync.js` (already done here), then on each device: Settings > Google Drive sync > **Connect Google Drive**. If it is left empty, the app asks for the ID instead.
 
 How it behaves:
 
@@ -35,7 +35,7 @@ How it behaves:
 
 ## Changing the app
 
-After changing any app file, raise the version (`lifeos-2`) in `sw.js`.
+After changing any app file, raise the version (`lifeos-3`) in `sw.js`.
 
 ## Files
 
